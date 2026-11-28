@@ -1,0 +1,21 @@
+
+{
+  "id": "./",
+  "name": "Chaos Club - Jeu à boire",
+  "short_name": "Chaos Club",
+  "description": "Le jeu de soirée ultime entre amis",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0613",
+  "theme_color": "#0A0613",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

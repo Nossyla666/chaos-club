@@ -1,0 +1,531 @@
+
+/* ==========================================
+   JEU A BOIRE — NOUVELLE IDENTITE VISUELLE
+   Version 1.0
+   ========================================== */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root {
+  --bg: #100B20;
+  --card: #1D1535;
+  --tx: #FFF8FF;
+  --mu: #BDB2D1;
+  --ln: rgba(255,255,255,.13);
+  --n: #FF55A5;
+
+  --pink: #FF55A5;
+  --purple: #9B72FF;
+  --blue: #43D9FF;
+  --orange: #FF9B50;
+  --yellow: #FFE16B;
+  --green: #69E8B5;
+
+  --font: 'Bricolage Grotesque', system-ui, sans-serif;
+}
+
+body {
+  background:
+    radial-gradient(
+      ellipse at 10% 0%,
+      rgba(155,114,255,.20),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 100% 45%,
+      rgba(255,85,165,.13),
+      transparent 38%
+    ),
+    #100B20 !important;
+  color: var(--tx);
+}
+
+/* Titres */
+
+h1.logo {
+  background: linear-gradient(
+    100deg,
+    #FF75B8,
+    #B68AFF,
+    #55DCFF
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 15px rgba(255,85,165,.25));
+  letter-spacing: -1.5px;
+}
+
+h1, h2 {
+  letter-spacing: -.4px;
+}
+
+/* Cartes */
+
+.card {
+  background: linear-gradient(
+    145deg,
+    rgba(42,29,72,.96),
+    rgba(25,17,47,.98)
+  );
+  border: 1px solid rgba(255,255,255,.11);
+  border-radius: 23px;
+  box-shadow: 0 12px 35px rgba(0,0,0,.18);
+}
+
+.card.neon {
+  border: 1.5px solid var(--n);
+  box-shadow:
+    0 0 12px color-mix(in srgb,var(--n) 25%,transparent),
+    0 12px 35px rgba(0,0,0,.2);
+}
+
+/* Boutons principaux */
+
+.btn {
+  background: linear-gradient(
+    110deg,
+    var(--pink),
+    var(--purple)
+  );
+  color: #160D27;
+  border-radius: 16px;
+  box-shadow: 0 6px 22px rgba(255,85,165,.22);
+  transition:
+    transform .2s ease,
+    filter .2s ease,
+    box-shadow .2s ease;
+}
+
+.btn:active {
+  transform: scale(.96);
+  filter: brightness(1.15);
+}
+
+.btn.alt {
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.17);
+  color: var(--tx);
+  box-shadow: none;
+}
+
+.btn.big {
+  border-radius: 19px;
+}
+
+/* Catégories de jeux */
+
+.tile {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    rgba(61,43,99,.96),
+    rgba(31,21,57,.98)
+  );
+  border: 1px solid rgba(255,255,255,.15);
+  box-shadow: 0 10px 25px rgba(0,0,0,.2);
+  transition:
+    transform .2s ease,
+    border-color .2s ease;
+}
+
+.tile::after {
+  content: "";
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  right: -45px;
+  top: -45px;
+  background: var(--n);
+  opacity: .13;
+  filter: blur(35px);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.tile:active {
+  transform: scale(.96);
+}
+
+.tile b {
+  position: relative;
+  z-index: 1;
+  text-shadow: none;
+}
+
+.tile .em {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.3));
+}
+
+/* Sélection des niveaux */
+
+.chip {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.13);
+  transition: all .2s ease;
+}
+
+.chip.on {
+  background: linear-gradient(110deg,var(--pink),var(--purple));
+  color: #180D29;
+  border-color: transparent;
+  box-shadow: 0 4px 18px rgba(255,85,165,.25);
+}
+
+/* Écran de jeu */
+
+.stage {
+  border-radius: 27px;
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      color-mix(in srgb,var(--n) 16%,transparent),
+      transparent 65%
+    ),
+    linear-gradient(145deg,#24183E,#171027);
+}
+
+.nm {
+  text-shadow: 0 0 22px color-mix(in srgb,var(--n) 65%,transparent);
+}
+
+.txt {
+  letter-spacing: -.7px;
+}
+
+/* Navigation */
+
+nav {
+  background: rgba(25,17,47,.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+
+nav button {
+  transition: color .2s ease;
+}
+
+nav button.on {
+  color: #FF85BE;
+  text-shadow: 0 0 12px rgba(255,85,165,.5);
+  box-shadow: inset 0 3px 0 var(--pink);
+}
+
+/* Champs de saisie */
+
+input, select, textarea {
+  background-color: rgba(255,255,255,.045);
+  border-color: rgba(255,255,255,.15);
+  border-radius: 14px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(155,114,255,.16);
+}
+
+/* Barres de titre */
+
+.bar h1 {
+  text-shadow: 0 0 15px color-mix(in srgb,var(--n) 40%,transparent);
+}
+
+/* Petites animations */
+
+.btn, .tile, .chip {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes colorfulEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stage {
+  animation: colorfulEntrance .35s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =====================================
+   TITRES DES CATEGORIES — VERSION 2
+   ===================================== */
+
+/* Police plus expressive */
+
+
+:root {
+  --font: 'Outfit', sans-serif;
+}
+
+/* Cartes de jeux */
+.tile {
+  border-radius: 22px;
+  padding: 17px;
+  background: linear-gradient(
+    145deg,
+    #30204F,
+    #1D1535
+  );
+  border: 1px solid rgba(255,255,255,.13);
+}
+
+/* On supprime les effets décoratifs */
+.tile::after {
+  display: none;
+}
+
+/* Titres */
+.tile b {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -.65px;
+  line-height: 1.2;
+  text-shadow: none;
+}
+
+/* Emojis moins imposants */
+.tile .em {
+  font-size: 1.65rem;
+  filter: none;
+  opacity: .9;
+}
+
+/* Effet au toucher */
+.tile:active {
+  transform: scale(.97);
+  border-color: var(--n);
+}
+
+/* Titres généraux */
+h1, h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+}
+
+/* ==========================================
+   ACCUEIL — DIRECTION EDITORIALE
+   ========================================== */
+
+
+
+:root {
+  --font: 'DM Sans', sans-serif;
+}
+
+/* Conteneur de l'accueil */
+.home-head {
+  padding: 22px 2px 25px;
+}
+
+.home-kicker {
+  color: #B89CFF;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.home-title {
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(3rem, 12vw, 4.5rem);
+  line-height: .96;
+  font-weight: 800;
+  letter-spacing: -3px;
+  margin: 0;
+  max-width: 420px;
+  background: linear-gradient(
+    115deg,
+    #FFFFFF 15%,
+    #E0C7FF 55%,
+    #FF85BE 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.home-desc {
+  color: #BDB2D1;
+  font-size: .94rem;
+  margin: 14px 0 0;
+  max-width: 300px;
+  line-height: 1.55;
+}
+
+/* Informations joueurs */
+.home-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 30px;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 16px;
+}
+
+.home-meta-label {
+  color: #BDB2D1;
+  font-size: .83rem;
+}
+
+.home-meta-count {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.home-player-link {
+  border: 0;
+  background: none;
+  color: #C8A8FF;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Titre de section */
+.home-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 13px;
+}
+
+.home-section h2 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -.7px;
+  margin: 0;
+}
+
+.home-section span {
+  color: #A99BBF;
+  font-size: .75rem;
+}
+
+/* Grille des jeux */
+.home-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+}
+
+/* Cartes éditoriales */
+.home-tile {
+  position: relative;
+  min-height: 148px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  text-align: left;
+  padding: 15px;
+  overflow: hidden;
+  border-radius: 19px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb,var(--n) 19%,#281D43),
+    #1D1535 85%
+  );
+  color: white;
+  cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+.home-tile:active {
+  transform: scale(.97);
+}
+
+.home-index {
+  color: var(--n);
+  font-family: 'Manrope', sans-serif;
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.home-card-title {
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.65px;
+  max-width: 190px;
+}
+
+.home-card-desc {
+  font-size: .76rem;
+  line-height: 1.4;
+  color: #C2B6D2;
+  margin-top: 6px;
+}
+
+.home-arrow {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  color: var(--n);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* Bas de l'accueil */
+.home-footer {
+  margin-top: 22px;
+  padding: 17px;
+  border-radius: 17px;
+  background: linear-gradient(
+    110deg,
+    rgba(155,114,255,.14),
+    rgba(255,85,165,.09)
+  );
+  border: 1px solid rgba(255,255,255,.09);
+}
+
+.home-footer strong {
+  font-family: 'Manrope', sans-serif;
+  font-size: .95rem;
+}
+
+.home-footer p {
+  color: #BDB2D1;
+  font-size: .8rem;
+  margin: 5px 0 0;
+}
+
+/* Adaptation petits écrans */
+@media(max-width:360px) {
+  .home-grid {
+    gap: 8px;
+  }
+
+  .home-tile {
+    min-height: 140px;
+    padding: 12px;
+  }
+
+  .home-card-title {
+    font-size: 1rem;
+  }
+}

@@ -1,0 +1,1432 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jeu à boire</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700;800&family=DM+Serif+Display&family=Fredoka:wght@400;600&display=swap">
+<style>
+:root{--bg:#0A0613;--card:#140C24;--tx:#F2EBFF;--mu:color-mix(in srgb,var(--tx) 62%,transparent);--ln:color-mix(in srgb,var(--tx) 18%,transparent);--n:#FF2E97;--font:'Bricolage Grotesque',system-ui,sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--font);line-height:1.4}
+main{max-width:520px;margin:0 auto;padding:12px 16px 120px}
+h1{font-size:1.6rem;margin:8px 0 12px;line-height:1.1}h2{font-size:1.1rem;margin:0 0 10px}
+.logo{font-size:2.4rem;text-shadow:0 0 12px var(--n),0 0 34px var(--n)}
+.neon{border:2px solid var(--n);box-shadow:0 0 6px var(--n),0 0 24px color-mix(in srgb,var(--n) 60%,transparent),inset 0 0 16px color-mix(in srgb,var(--n) 25%,transparent)}
+.card{background:var(--card) center/cover;border:1.5px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:12px}
+.card.neon{border:2px solid var(--n)}
+.mu{color:var(--mu);font-size:.9rem;margin:6px 0}
+.btn{background:var(--n);color:#0A0613;border:0;border-radius:14px;min-height:46px;padding:0 18px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 0 14px color-mix(in srgb,var(--n) 60%,transparent)}
+.btn.alt{background:transparent;color:var(--tx);border:1.5px solid var(--ln);box-shadow:none}
+.btn.sm{min-height:40px;padding:0 12px}.btn.big{width:100%;min-height:58px;font-size:1.15rem}.btn:disabled{opacity:.4}
+input,select,textarea{font:inherit;color:var(--tx);background:transparent;border:1.5px solid var(--ln);border-radius:12px;padding:10px 12px;min-height:44px;box-sizing:border-box;max-width:100%}
+textarea{width:100%;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.row>input:not([type=color]){flex:1;min-width:120px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1.5px solid var(--ln);background:transparent;color:var(--tx);border-radius:99px;padding:8px 14px;font:inherit;min-height:40px;cursor:pointer}
+.chip.on{background:var(--n);color:#0A0613;border-color:var(--n);font-weight:800;box-shadow:0 0 12px color-mix(in srgb,var(--n) 60%,transparent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{min-height:140px;border-radius:20px;background:var(--card) center/cover;color:var(--tx);font:inherit;text-align:left;padding:14px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+.tile b{font-size:1.05rem;text-shadow:0 0 10px #000}.em{font-size:2.2rem}
+.bar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;margin:6px 0 12px}
+.bar h1{margin:0;font-size:1.2rem;text-align:center;text-shadow:0 0 12px var(--n)}
+.ib{min-height:44px;min-width:44px;border-radius:12px;border:1.5px solid var(--ln);background:transparent;color:var(--tx);font-size:1.4rem;cursor:pointer}
+span.ib{border:0}
+.stage{min-height:50vh;display:flex;flex-direction:column;justify-content:center;margin:12px 0;padding:22px 18px}
+.nm{font-size:clamp(2.6rem,15vw,4.4rem);font-weight:800;line-height:1.05;overflow-wrap:anywhere;text-shadow:0 0 10px var(--n),0 0 30px var(--n)}
+.txt{font-size:clamp(1.5rem,6.2vw,2rem);line-height:1.2;font-weight:800;margin:6px 0 14px}
+.who{margin:0;color:var(--n);font-weight:800;font-size:1.1rem}
+.tm{font-size:2.8rem;font-weight:800;margin:6px 0;text-shadow:0 0 12px var(--n)}
+.li{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.f{display:grid;gap:10px}label{font-size:.85rem;color:var(--mu);display:grid;gap:4px}
+input[type=color]{padding:2px;width:60px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1.5px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;min-height:60px;border:0;background:none;color:var(--mu);font:inherit;font-weight:700;cursor:pointer}
+nav button.on{color:#fff;text-shadow:0 0 10px var(--n);box-shadow:inset 0 3px 0 var(--n)}
+.pl nav{display:none}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.fx-pulse{animation:pu 2.6s ease-in-out infinite}.fx-flick{animation:fl 3.2s linear infinite}
+@keyframes pu{50%{box-shadow:0 0 10px var(--n),0 0 46px var(--n),inset 0 0 28px color-mix(in srgb,var(--n) 40%,transparent)}}
+@keyframes fl{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.6}}
+.stage.end{animation:en .5s 3}@keyframes en{50%{background-color:color-mix(in srgb,var(--n) 45%,var(--card))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="chaos.css">
+</head>
+<body>
+<main id="app"></main>
+<nav aria-label="Navigation">
+<button data-a="go" data-v="home">Jeux</button>
+<button data-a="go" data-v="players">Joueurs</button>
+<button data-a="go" data-v="dj">DJ</button>
+<button data-a="go" data-v="set">Réglages</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s),R=document.documentElement;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='jeu-a-boire-v2',LV=['Chill','Piquant','Hard'],NEON=['#FF2E97','#22E6FF','#B6FF3C','#FF7A1A','#A66CFF','#FFE23D'];
+const TYPES={
+plus:{name:'Le plus susceptible de…',e:'👉',rule:'Au top, tout le monde désigne quelqu’un du doigt. Le plus désigné boit.',timer:5,sips:2,nt:3},
+jamais:{name:'Je n’ai jamais',e:'🙋',rule:'Ceux qui l’ont déjà fait boivent.',timer:0,sips:1,nt:3},
+dix:{name:'C’est un 10 mais…',e:'🔟',rule:'Le groupe vote : rédhibitoire ou pas ? La minorité boit.',timer:10,sips:1,nt:3},
+av:{name:'Action ou vérité',e:'🎭',rule:'{J1} choisit. Refuser, c’est boire.',timer:30,sips:3,nt:3},
+simple:{name:'Question simple',e:'💬',rule:'{J1} répond franchement, ou boit.',timer:0,sips:2,nt:3},
+lien:{name:'Question à deux',e:'🔗',rule:'{J1} répond, puis {J2} réagit.',timer:15,sips:1,nt:3}};
+const RAW={
+plus:['1|Qui est le plus susceptible de s’endormir en soirée ?','1|Qui est le plus susceptible de rater son train à cause d’un snooze ?','2|Qui est le plus susceptible d’écrire à son ex en soirée ?','2|Qui est le plus susceptible de devenir célèbre sur TikTok sans le vouloir ?','3|Qui est le plus susceptible de mentir en te regardant droit dans les yeux ?','3|Qui est le plus susceptible de tout plaquer pour quelqu’un rencontré il y a une semaine ?'],
+jamais:['1|Je n’ai jamais dormi en cours.','1|Je n’ai jamais cassé un téléphone.','2|Je n’ai jamais stalké quelqu’un pendant plus d’une heure.','2|Je n’ai jamais écrit un message sans l’envoyer.','3|Je n’ai jamais eu un crush sur quelqu’un de cette pièce.','3|Je n’ai jamais regretté un message envoyé la nuit.'],
+dix:['1|C’est un 10 mais il/elle mâche la bouche ouverte.','1|C’est un 10 mais il/elle rit comme un dauphin.','2|C’est un 10 mais ses draps sont vraiment goofy.','2|C’est un 10 mais il/elle spoile toutes les séries.','3|C’est un 10 mais il/elle ne dit jamais ce qu’il/elle ressent.','3|C’est un 10 mais il/elle est en retard, même à son propre anniversaire.'],
+av:['1|A|Fais ton meilleur cri d’animal pendant 10 secondes.','2|A|Danse sans musique pendant 20 secondes.','3|A|Lis à voix haute ton dernier message envoyé.','1|V|Quel est ton talent le plus inutile ?','2|V|Quelle est ta plus grosse honte de collège ?','3|V|Quelle chose n’oses-tu jamais dire à quelqu’un d’ici ?'],
+simple:['1|{J1}, quel est ton film réconfort ?','1|{J1}, ton plat préféré à 3 h du matin ?','2|{J1}, quelle est la chose la plus bizarre que tu aies mangée ?','2|{J1}, quel talent caché devrait-on connaître chez toi ?','3|{J1}, quelle peur n’avoues-tu presque jamais ?','3|{J1}, quel conseil as-tu ignoré et regretté ?'],
+lien:['1|{J1}, selon toi, qui est la personne la plus stylée ici ?','1|{J1}, qui ici a le meilleur rire ?','2|{J1}, qui ici survivrait le plus longtemps dans un film d’horreur ?','2|{J1}, avec qui ici partirais-tu en road trip ?','3|{J1}, qui ici t’a le plus surpris en bien ?','3|{J1}, dis à {J2} une chose que tu admires chez {il2}.']};
+let S=load(),scr='home',gid='plus',cur=null,turn=0,decks={},tid=null,nt=null,ql=1,lim=30,rs=false,AC;
+
+let wheelCount=1;
+let wheelResults=[];
+let wheelBusy=false;
+let wheelTimer=null;
+let wheelAngle=0;
+function defaults(){
+  const q={},t={};
+  let i=0;
+
+  for(const k in RAW){
+    q[k]=RAW[k].map(s=>{
+      const p=s.split('|');
+      return p.length>2
+        ? {l:+p[0],k:p[1],t:p[2]}
+        : {l:+p[0],t:p[1]};
+    });
+  }
+
+  for(const k in TYPES){
+    t[k]={
+      ...TYPES[k],
+      c:NEON[i++%6],
+      fx:'pulse',
+      img:'',
+      lv:0
+    };
+  }
+
+  return {
+    title:'Soirée',
+    unit:'gorgées',
+    voice:false,
+    sound:true,
+    wheelSfx:true,
+    wheelMusic:true,
+    rate:1,
+    theme:{},
+    players:[],
+    types:t,
+    q:q,
+    djVolume:0.7
+  };
+}
+function load(){const D=defaults();try{const r=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('jeu-a-boire-v1'));if(r){for(const k in D.types)if(r.types&&r.types[k])Object.assign(D.types[k],r.types[k]);if(r.q)for(const k in D.q)if(r.q[k])D.q[k]=r.q[k];['title','unit','players','voice','sound','wheelSfx','wheelMusic','djVolume','rate','theme'].forEach(f=>{if(r[f]!==undefined&&!(f==='theme'&&!localStorage.getItem(KEY)))D[f]=r[f]})}}catch(e){}return D}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function theme(){const T=S.theme;['bg','card','tx'].forEach(k=>T[k]?R.style.setProperty('--'+k,T[k]):R.style.removeProperty('--'+k));T.font?R.style.setProperty('--font',T.font):R.style.removeProperty('--font')}
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function draw(t,k,l){for(const d of [0,1,-1,2,-2]){const L=l+d;if(L<1||L>3)continue;const key=t+(k||'')+L;if(!decks[key]||!decks[key].length){const p=S.q[t].filter(x=>x.l===L&&(!k||x.k===k));if(!p.length)continue;decks[key]=shuf(p)}return decks[key].pop()}return null}
+function fill(s,a,b){const P=S.players,r=l=>l[Math.random()*l.length|0].n,F=P.filter(p=>p.g==='F'),G=P.filter(p=>p.g==='G');
+return s.replace(/\{(J1|J2|F|G|il1|il2)\}/g,(m,k)=>({J1:()=>a.n,J2:()=>b.n,F:()=>r(F.length?F:P),G:()=>r(G.length?G:P),il1:()=>a.g==='F'?'elle':'il',il2:()=>b.g==='F'?'elle':'il'})[k]())}
+function unlock(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}}
+function beep(){if(!S.sound||!AC)return;[0,.28,.56].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.start(t);o.stop(t+.24)})}
+
+let wheelSoundTimers=[];
+let wheelDrone=null;
+let wheelDroneGain=null;
+
+
+function wheelClickSound(){
+  if(!S.sound || S.wheelSfx===false)return;
+
+  unlock();
+  if(!AC)return;
+
+  try{
+    const osc=AC.createOscillator();
+    const gain=AC.createGain();
+    const now=AC.currentTime;
+
+    osc.type='square';
+    osc.frequency.setValueAtTime(
+      1200+Math.random()*300,
+      now
+    );
+
+    gain.gain.setValueAtTime(.045,now);
+    gain.gain.exponentialRampToValueAtTime(.001,now+.045);
+
+    osc.connect(gain);
+    gain.connect(AC.destination);
+
+    osc.start(now);
+    osc.stop(now+.05);
+  }catch(e){}
+}
+
+function clearWheelSound(){
+  wheelSoundTimers.forEach(id=>clearTimeout(id));
+  wheelSoundTimers=[];
+
+  if(wheelDrone){
+    try{
+      const now=AC.currentTime;
+      wheelDroneGain.gain.cancelScheduledValues(now);
+      wheelDroneGain.gain.setTargetAtTime(.0001,now,.08);
+      wheelDrone.stop(now+.35);
+    }catch(e){}
+  }
+
+  wheelDrone=null;
+  wheelDroneGain=null;
+}
+
+function startWheelSound(){
+  clearWheelSound();
+
+  if(!S.sound)return;
+
+  unlock();
+
+  if(!AC)return;
+
+  // AMBIANCE DE SUSPENSE
+  if(S.wheelMusic!==false){
+    try{
+      wheelDrone=AC.createOscillator();
+      wheelDroneGain=AC.createGain();
+
+      wheelDrone.type='triangle';
+      wheelDrone.frequency.setValueAtTime(75,AC.currentTime);
+      wheelDrone.frequency.linearRampToValueAtTime(
+        155,
+        AC.currentTime+4.5
+      );
+
+      wheelDroneGain.gain.setValueAtTime(.0001,AC.currentTime);
+      wheelDroneGain.gain.linearRampToValueAtTime(
+        .035,
+        AC.currentTime+.8
+      );
+
+      wheelDrone.connect(wheelDroneGain);
+      wheelDroneGain.connect(AC.destination);
+      wheelDrone.start();
+    }catch(e){}
+  }
+
+  // CLICS MÉCANIQUES
+  if(S.wheelSfx===false)return;
+
+  let elapsed=0;
+
+  function tick(){
+    if(!wheelBusy)return;
+
+    wheelClickSound();
+
+    const progress=Math.min(1,elapsed/4600);
+
+    // Ralentissement progressif
+    const delay=55+Math.pow(progress,2)*340;
+
+    elapsed+=delay;
+
+    if(elapsed<4600){
+      const id=setTimeout(tick,delay);
+      wheelSoundTimers.push(id);
+    }
+  }
+
+  tick();
+}
+
+// IMPACT SONORE FINAL
+function wheelImpactSound(){
+  if(!S.sound || S.wheelSfx===false)return;
+
+  unlock();
+  if(!AC)return;
+
+  try{
+    const now=AC.currentTime;
+
+    [110,165,220].forEach((frequency,i)=>{
+      const osc=AC.createOscillator();
+      const gain=AC.createGain();
+
+      osc.type='sine';
+      osc.frequency.setValueAtTime(frequency,now);
+      osc.frequency.exponentialRampToValueAtTime(
+        frequency*.55,
+        now+.45
+      );
+
+      gain.gain.setValueAtTime(.001,now);
+      gain.gain.linearRampToValueAtTime(
+        i===0?.20:.09,
+        now+.025
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        .001,
+        now+.65
+      );
+
+      osc.connect(gain);
+      gain.connect(AC.destination);
+
+      osc.start(now);
+      osc.stop(now+.7);
+    });
+  }catch(e){}
+}
+
+
+
+function say(t){
+  if(!S.voice)return;
+
+  try{
+    speechSynthesis.cancel();
+
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang='fr-FR';
+    u.rate=.94;
+    u.pitch=1;
+
+    const voices=speechSynthesis.getVoices();
+
+    const french=voices.filter(v=>
+      v.lang && v.lang.toLowerCase().startsWith('fr')
+    );
+
+    // Priorité aux voix françaises les plus naturelles
+    const preferred=french.find(v=>
+      /online|natural|denise|henri|julie|hortense/i.test(v.name)
+    );
+
+    const microsoft=french.find(v=>
+      /microsoft/i.test(v.name)
+    );
+
+    if(preferred){
+      u.voice=preferred;
+    }else if(microsoft){
+      u.voice=microsoft;
+    }else if(french.length){
+      u.voice=french[0];
+    }
+
+    speechSynthesis.speak(u);
+
+  }catch(e){
+    console.log('Synthèse vocale indisponible',e);
+  }
+}
+
+function stop(){clearInterval(tid);clearTimeout(nt);try{speechSynthesis.cancel()}catch(e){}}
+function lev(){const base=S.types[gid].lv||(1+Math.random()*3|0);return Math.min(3,Math.max(1,base+(cur.a.lv||0)))}
+function next(){stop();const P=S.players,t=S.types[gid];if(P.length<2){scr='game';return render()}
+const a=P[turn++%P.length];let b;do b=P[Math.random()*P.length|0];while(b===a);
+cur={a,b,stage:'name',rule:fill(t.rule,a,b)};render();say(a.n);nt=setTimeout(reveal,Math.max(1,t.nt||3)*1000)}
+function reveal(){if(gid==='av'){cur.stage='choice';render();say('Action ou vérité ?')}else show(draw(gid,null,lev()))}
+function show(q){q?cur.text=fill(q.t,cur.a,cur.b):cur.empty=true;cur.stage='q';render();if(cur.text){say(cur.text);go()}}
+function go(){const t=S.types[gid];if(t.timer>0){let l=t.timer;tid=setInterval(()=>{l--;const e=$('#tm');if(e)e.textContent=l>0?l+' s':'Temps écoulé';if(l<=0){clearInterval(tid);beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}const s=$('.stage');s&&s.classList.add('end')}},1000)}}
+function img(f){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,640/Math.max(i.width,i.height));c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);S.types[gid].img=c.toDataURL('image/jpeg',.7);save();render()};i.src=r.result};r.readAsDataURL(f)}
+
+/* =================================
+   CHAOS CLUB — DJ ENGINE V4
+================================= */
+
+let djDB=null;
+let djTracks=[];
+let djCurrent=-1;
+let djCategory='mix';
+let djObjectUrl=null;
+let djFadeTimer=null;
+
+const djAudio=new Audio();
+djAudio.preload='metadata';
+
+function openDJDatabase(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('ChaosClubMusic',1);
+
+    request.onupgradeneeded=()=>{
+      const db=request.result;
+
+      if(!db.objectStoreNames.contains('tracks')){
+        db.createObjectStore('tracks',{
+          keyPath:'id',
+          autoIncrement:true
+        });
+      }
+    };
+
+    request.onsuccess=()=>{
+      djDB=request.result;
+      resolve(djDB);
+    };
+
+    request.onerror=()=>reject(request.error);
+  });
+}
+
+async function loadDJTracks(){
+  if(!djDB){
+    await openDJDatabase();
+  }
+
+  return new Promise((resolve,reject)=>{
+    const tx=djDB.transaction('tracks','readonly');
+    const store=tx.objectStore('tracks');
+    const request=store.getAll();
+
+    request.onsuccess=()=>{
+      djTracks=(request.result||[]).filter(
+        track=>track.blob instanceof Blob
+      );
+
+      resolve(djTracks);
+    };
+
+    request.onerror=()=>{
+      reject(request.error);
+    };
+  });
+}
+
+async function saveDJTrack(file,category){
+  if(!djDB)await openDJDatabase();
+
+  return new Promise((resolve,reject)=>{
+    const tx=djDB.transaction('tracks','readwrite');
+
+    tx.objectStore('tracks').add({
+      name:file.name,
+      category,
+      blob:file
+    });
+
+    tx.oncomplete=resolve;
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+
+async function deleteDJTrack(id){
+  if(!djDB)await openDJDatabase();
+
+  return new Promise((resolve,reject)=>{
+    const tx=djDB.transaction('tracks','readwrite');
+
+    tx.objectStore('tracks').delete(id);
+
+    tx.oncomplete=resolve;
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+
+function djFade(target,duration=900){
+  clearInterval(djFadeTimer);
+
+  const start=djAudio.volume;
+  const difference=target-start;
+  const started=performance.now();
+
+  djFadeTimer=setInterval(()=>{
+    const progress=Math.min(
+      1,
+      (performance.now()-started)/duration
+    );
+
+    djAudio.volume=Math.max(
+      0,
+      Math.min(1,start+difference*progress)
+    );
+
+    if(progress>=1){
+      clearInterval(djFadeTimer);
+      djFadeTimer=null;
+    }
+  },25);
+}
+
+
+async function djStart(index){
+  const track=djTracks[index];
+  if(!track)return;
+
+  try{
+    unlock();
+
+    clearInterval(djFadeTimer);
+
+    djAudio.pause();
+    djAudio.removeAttribute('src');
+
+    if(djObjectUrl){
+      URL.revokeObjectURL(djObjectUrl);
+      djObjectUrl=null;
+    }
+
+    // Détection du type audio
+    let mime=track.blob.type;
+
+    if(!mime || mime==='application/octet-stream'){
+      mime='audio/mp4';
+    }
+
+    // Vérification de compatibilité
+    const supported=djAudio.canPlayType(mime);
+
+    if(!supported){
+      throw new Error(
+        'Format non reconnu par ce navigateur : '+mime+
+        '. Essaie de convertir le fichier en MP3.'
+      );
+    }
+
+    // Reconstruction du Blob avec son type audio
+    const audioBlob=new Blob(
+      [track.blob],
+      {type:mime}
+    );
+
+    djObjectUrl=URL.createObjectURL(audioBlob);
+    djAudio.src=djObjectUrl;
+    djAudio.load();
+
+    djCurrent=index;
+
+    await djAudio.play();
+
+    djFade(S.djVolume??0.7,1200);
+
+    render();
+
+  }catch(e){
+    console.error('Erreur DJ:',e);
+
+    alert(
+      'Impossible de lire ce morceau.\n\n'+
+      (e.message || 'Format audio non compatible.')
+    );
+  }
+}
+
+function djToggle(){
+  if(!djAudio.src){
+    if(djTracks.length)djStart(0);
+    return;
+  }
+
+  if(djAudio.paused){
+    djAudio.play();
+    djFade(S.djVolume??0.7,600);
+  }else{
+    djFade(0,400);
+
+    setTimeout(()=>{
+      djAudio.pause();
+    },420);
+  }
+
+  render();
+}
+
+function djNext(){
+  if(!djTracks.length)return;
+
+  const available=djTracks
+    .map((t,i)=>({t,i}))
+    .filter(x=>
+      djCategory==='mix' ||
+      x.t.category===djCategory
+    );
+
+  if(!available.length){
+    alert('Aucun morceau dans cette catégorie.');
+    return;
+  }
+
+  let chosen=available[
+    Math.floor(Math.random()*available.length)
+  ];
+
+  if(available.length>1){
+    while(chosen.i===djCurrent){
+      chosen=available[
+        Math.floor(Math.random()*available.length)
+      ];
+    }
+  }
+
+  djStart(chosen.i);
+}
+
+function djPrevious(){
+  if(!djTracks.length)return;
+
+  const index=djCurrent>0?djCurrent-1:0;
+  djStart(index);
+}
+
+djAudio.addEventListener('ended',()=>{
+  djNext();
+});
+
+djAudio.addEventListener('error',()=>{
+  console.error('Erreur de lecture du morceau.');
+});
+djAudio.addEventListener('timeupdate',()=>{
+  const bar=$('#dj-progress-bar');
+
+  if(bar && djAudio.duration){
+    bar.style.width=
+      (djAudio.currentTime/djAudio.duration*100)+'%';
+  }
+});
+
+async function djImportFiles(files){
+
+  const category=
+    $('#djCategoryImport')?.value||'mix';
+
+  let imported=0;
+  let rejected=0;
+
+  for(const file of files){
+
+    const extension=file.name
+      .split('.')
+      .pop()
+      .toLowerCase();
+
+    const allowed=[
+      'mp3','m4a','wav','ogg','aac','flac'
+    ];
+
+    if(!allowed.includes(extension)){
+      rejected++;
+      continue;
+    }
+
+    // Vérification de la taille
+    if(file.size===0){
+      rejected++;
+      continue;
+    }
+
+    await saveDJTrack(file,category);
+    imported++;
+  }
+
+  await loadDJTracks();
+
+  render();
+
+  if(rejected>0){
+    alert(
+      imported+' morceau(x) importé(s).\n'+
+      rejected+' fichier(s) ignoré(s).'
+    );
+  }
+}
+
+
+const A={
+    djcategory:b=>{
+  djCategory=b.dataset.v;
+  render();
+},
+
+djtoggle:()=>{
+  djToggle();
+},
+
+djnext:()=>{
+  djNext();
+},
+
+djprev:()=>{
+  djPrevious();
+},
+
+djplay:b=>{
+  djStart(+b.dataset.v);
+},
+
+djdelete:async b=>{
+  const id=+b.dataset.v;
+
+  const track=djTracks.find(t=>t.id===id);
+
+  if(track && djTracks[djCurrent]?.id===id){
+    djAudio.pause();
+    djAudio.removeAttribute('src');
+    djCurrent=-1;
+  }
+
+  await deleteDJTrack(id);
+  await loadDJTracks();
+  render();
+},
+wheel:()=>{
+  stop();
+  clearTimeout(wheelTimer);
+  clearWheelSound();
+
+  wheelBusy=false;
+  wheelResults=[];
+  wheelAngle=0;
+
+  scr='wheel';
+  render();
+},
+    wheelSfx:()=>{
+  S.wheelSfx=!S.wheelSfx;
+  save();
+  render();
+},
+
+wheelMusic:()=>{
+  S.wheelMusic=!S.wheelMusic;
+  save();
+  render();
+},
+go:b=>{
+  stop();
+  cur=null;
+  scr=b.dataset.v;
+  render();
+
+  if(scr==='dj'){
+    loadDJTracks().then(render);
+  }
+},
+
+wheelback:()=>{
+  clearTimeout(wheelTimer);
+  wheelBusy=false;
+  wheelResults=[];
+  scr='home';
+  render();
+},
+
+wheelcount:b=>{
+  if(wheelBusy)return;
+  wheelCount=+b.dataset.v;
+  wheelResults=[];
+  render();
+},
+
+spin:()=>{
+  spinWheel();
+},
+open:b=>{gid=b.dataset.v;scr='game';render()},
+gback:()=>{scr='game';render()},
+gset:()=>{ql=1;lim=30;scr='gset';render()},
+home:()=>{
+  stop();
+  clearTimeout(wheelTimer);
+  clearWheelSound();
+
+  wheelBusy=false;
+  wheelResults=[];
+  cur=null;
+  scr='home';
+
+  render();
+},
+lvl:b=>{S.types[gid].lv=+b.dataset.v;save();render()},
+voice:()=>{S.voice=!S.voice;save();render()},
+snd:()=>{S.sound=!S.sound;save();render()},
+play:()=>{if(S.players.length<2)return;scr='play';next()},
+nxt:()=>{if(cur&&cur.stage==='name'){clearTimeout(nt);reveal()}else next()},
+quit:()=>{stop();cur=null;scr='game';render()},
+pick:b=>show(draw(gid,b.dataset.v,lev())),
+qlv:b=>{ql=+b.dataset.v;lim=30;render()},
+more:()=>{lim+=30;render()},
+addq:()=>{const L=$('#nq').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!L.length)return;const l=+$('#nl').value,k=gid==='av'?$('#nk').value:null;S.q[gid].unshift(...L.map(t=>k?{l,k,t}:{l,t}));ql=l;decks={};save();render()},
+delq:b=>{S.q[gid].splice(+b.dataset.v,1);decks={};save();render()},
+rmimg:()=>{S.types[gid].img='';save();render()},
+addp:()=>{const n=$('#pn').value.trim();if(!n)return;S.players.push({n,g:$('#pg').value,lv:0});save();render()},
+flip:b=>{const p=S.players[+b.dataset.v];p.g=p.g==='F'?'G':'F';save();render()},
+delp:b=>{S.players.splice(+b.dataset.v,1);save();render()},
+exp:()=>{$('#io').value=JSON.stringify(S);try{navigator.clipboard.writeText($('#io').value)}catch(e){}},
+imp:()=>{try{S=Object.assign(defaults(),JSON.parse($('#io').value));decks={};save();theme();render()}catch(e){$('#msg').textContent='Ce texte n’est pas une sauvegarde valide.'}},
+rtheme:()=>{S.theme={};save();theme();render()},
+reset:()=>{if(!rs){rs=true;$('#rs').textContent='Confirmer : tout remettre à zéro';return}S=defaults();decks={};cur=null;scr='home';save();theme();render()}};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  if(!b)return;
+
+  unlock();
+
+  const action=A[b.dataset.a];
+
+  if(typeof action==='function'){
+    action(b);
+  }else{
+    console.warn('Action introuvable :',b.dataset.a);
+  }
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.c==='col'){
+  S.theme[t.dataset.k]=t.value;
+  theme();
+}
+
+if(t.dataset.c==='djvolume'){
+  S.djVolume=+t.value;
+  djAudio.volume=S.djVolume;
+  save();
+}});
+document.addEventListener('change',e=>{
+  const t=e.target;
+
+  if(t.id==='djFiles'){
+    if(t.files.length){
+      djImportFiles(t.files);
+    }
+    return;
+  }
+
+  const c=t.dataset.c;
+  if(!c)return;const i=+t.dataset.i,v=t.value;
+if(c==='img'){if(t.files[0])img(t.files[0]);return}
+({qt:()=>{S.q[gid][i].t=v.trim()},ql:()=>{S.q[gid][i].l=+v},qk:()=>{S.q[gid][i].k=v},
+tf:()=>{const f=t.dataset.f;S.types[gid][f]=['timer','sips','nt'].includes(f)?Math.max(0,+v||0):v},
+plv:()=>{S.players[i].lv=+v},title:()=>{S.title=v},unit:()=>{S.unit=v},rate:()=>{S.rate=+v},col:()=>{},font:()=>{S.theme.font=v;theme()}})[c]();
+decks={};save();if(['tf','title','unit','ql'].includes(c))render()});
+const bg=t=>t.img?`background-image:linear-gradient(rgba(10,6,19,.4),rgba(10,6,19,.9)),url('${t.img}');`:'';
+const bar=(back,title,right)=>`<div class="bar"><button class="ib" data-a="${back}" aria-label="Retour">‹</button><h1>${esc(title)}</h1>${right||'<span class="ib"></span>'}</div>`;
+
+
+function dj(){
+  const track=djTracks[djCurrent];
+
+  const categories=[
+    ['mix','MIX GÉNÉRAL'],
+    ['plus','LE PLUS SUSCEPTIBLE'],
+    ['jamais','JE N’AI JAMAIS'],
+    ['dix','C’EST UN 10'],
+    ['av','ACTION OU VÉRITÉ'],
+    ['simple','QUESTIONS'],
+    ['lien','À DEUX']
+  ];
+
+  const currentName=track
+    ? esc(track.name)
+    : 'AUCUN MORCEAU';
+
+  return `
+    <div class="dj-page">
+
+      <div class="chaos-topline">
+        <span>CC / SOUND SYSTEM</span>
+        <span>NO. 004</span>
+      </div>
+
+      <h1 class="wheel-heading">
+        CONTROL<br>THE CHAOS.
+      </h1>
+
+      <p class="wheel-intro">
+        La bande-son de votre soirée.
+      </p>
+
+      <div class="dj-player">
+
+        <div class="dj-disc ${djAudio.paused?'':'playing'}">
+          <div class="dj-disc-center">CC</div>
+        </div>
+
+        <div class="dj-track-info">
+          <small>NOW PLAYING</small>
+          <strong>${currentName}</strong>
+          <span>${djAudio.paused?'EN PAUSE':'LECTURE EN COURS'}</span>
+        </div>
+
+        <div class="dj-controls">
+          <button data-a="djprev">|◀</button>
+
+          <button class="dj-play"
+            data-a="djtoggle">
+            ${djAudio.paused?'▶':'Ⅱ'}
+          </button>
+
+          <button data-a="djnext">▶|</button>
+        </div>
+
+        <label class="dj-volume">
+          VOLUME
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step=".01"
+            value="${S.djVolume??.7}"
+            data-c="djvolume">
+        </label>
+
+        <div class="dj-progress">
+          <span id="dj-progress-bar"></span>
+        </div>
+
+      </div>
+
+      <div class="card">
+        <h2>01 / AMBIANCE</h2>
+
+        <div class="chips">
+          ${categories.map(([v,n])=>`
+            <button
+              class="chip ${djCategory===v?'on':''}"
+              data-a="djcategory"
+              data-v="${v}">
+              ${n}
+            </button>
+          `).join('')}
+        </div>
+
+        <p class="mu">
+          Choisis une ambiance puis lance un morceau aléatoire
+          parmi ceux qui lui sont associés.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>02 / IMPORTER TES SONS</h2>
+
+        <label>
+          Catégorie musicale
+          <select id="djCategoryImport">
+            ${categories.map(([v,n])=>`
+              <option value="${v}">${n}</option>
+            `).join('')}
+          </select>
+        </label>
+
+        <label class="dj-upload">
+          <span>＋ IMPORTER DES FICHIERS AUDIO</span>
+          <input
+            id="djFiles"
+            type="file"
+            accept="audio/*"
+            multiple>
+        </label>
+
+        <p class="mu">
+          Tes morceaux sont conservés dans le navigateur.
+          Formats audio acceptés selon les capacités de Chrome.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>03 / TA BIBLIOTHÈQUE (${djTracks.length})</h2>
+
+        ${djTracks.length?djTracks.map((t,i)=>`
+          <div class="dj-track-row">
+            <div>
+              <strong>${esc(t.name)}</strong>
+              <small>${esc(t.category)}</small>
+            </div>
+
+            <div class="row">
+              <button class="btn alt sm"
+                data-a="djplay"
+                data-v="${i}">
+                ▶
+              </button>
+
+              <button class="btn alt sm"
+                data-a="djdelete"
+                data-v="${t.id}">
+                ✕
+              </button>
+            </div>
+          </div>
+        `).join(''):'<p class="mu">Ta bibliothèque est vide. Importe tes premiers morceaux !</p>'}
+      </div>
+
+    </div>
+  `;
+}
+
+function home(){
+  const count = S.players.length;
+  const categories = Object.keys(S.types);
+
+  const descriptions = {
+    plus: 'LES DOIGTS SE LÈVENT',
+    jamais: 'AVOUE OU ASSUME',
+    dix: 'LE GROUPE DÉCIDE',
+    av: 'OSES-TU VRAIMENT ?',
+    simple: 'PAS DE MAUVAISE RÉPONSE',
+    lien: 'FACE À FACE'
+  };
+
+  return `
+    <section class="chaos-header">
+      <div class="chaos-topline">
+        <span>CC / NIGHT EDITION</span>
+        <span>NO. 001 — PARTY GAME</span>
+      </div>
+
+      <div class="chaos-brand">
+        <span class="chaos-small">WELCOME TO THE</span>
+        <h1 class="chaos-title">
+          CHAOS<br>
+          <span>CLUB<span class="chaos-star">✳</span></span>
+        </h1>
+        <div class="chaos-stamp">TON GROUPE.<br>TES RÈGLES.</div>
+      </div>
+
+      <div class="chaos-bottomline">
+        <span>EST. TONIGHT</span>
+        <span>LA NUIT VOUS APPARTIENT ↘</span>
+      </div>
+    </section>
+
+    <section class="chaos-playerbar">
+      <div>
+        <span class="chaos-label">SUR LE TERRAIN</span>
+        <div class="chaos-playernumber">
+          ${String(count).padStart(2,'0')}
+          <span>JOUEUR${count>1?'S':''}</span>
+        </div>
+      </div>
+
+      <button class="chaos-manage" data-a="go" data-v="players">
+        MODIFIER<br>LE GROUPE ↗
+      </button>
+    </section>
+
+    <button class="chaos-wheel-entry" data-a="wheel">
+      <span class="chaos-wheel-symbol">↻</span>
+      <span class="chaos-wheel-copy">
+        <small>PERSONNE N'EST À L'ABRI</small>
+        <strong>LA ROUE<br>DU DESTIN.</strong>
+        <small>FAIS CONFIANCE AU HASARD.</small>
+      </span>
+      <span class="chaos-wheel-go">SPIN ↗</span>
+    </button>
+
+    <div class="chaos-section-title">
+      <span>01 / LES JEUX</span>
+      <span>CHOISIS TON ARME.</span>
+    </div>
+
+    <section class="chaos-grid">
+      ${categories.map((k,i)=>{
+        const t=S.types[k];
+        const colors=[
+          '#FF5599','#D3FF43','#9A7AFF',
+          '#FF9B43','#42DFFF','#FFDE59'
+        ];
+
+        return `
+          <button
+            class="chaos-tile chaos-tile-${i+1}"
+            style="--tile:${colors[i%colors.length]}"
+            data-a="open"
+            data-v="${k}">
+
+            <span class="chaos-tile-number">
+              / ${String(i+1).padStart(2,'0')}
+            </span>
+
+            <span class="chaos-tile-name">
+              ${esc(t.name)}
+            </span>
+
+            <span class="chaos-tile-desc">
+              ${descriptions[k] || 'À VOUS DE JOUER'}
+            </span>
+
+            <span class="chaos-tile-arrow">↗</span>
+          </button>
+        `;
+      }).join('')}
+    </section>
+
+    <footer class="chaos-footer">
+      <span>CHAOS CLUB © 2026</span>
+      <span>PLAY LOUD. STAY COOL.</span>
+    </footer>
+  `;
+}
+
+
+
+function wheel(){
+  const players=S.players;
+  const enough=players.length>=2;
+
+  const colors=[
+    '#FF4D91',
+    '#E4FF48',
+    '#A58AFF',
+    '#FF914D',
+    '#42DFFF',
+    '#FFDE59'
+  ];
+
+  const sectors=players.length
+    ? players.map((p,i)=>{
+        const start=i*360/players.length;
+        const end=(i+1)*360/players.length;
+        return `${colors[i%colors.length]} ${start}deg ${end}deg`;
+      }).join(',')
+    : '#555 0deg 360deg';
+
+  const labels=players.map((p,i)=>{
+    const angle=(i+.5)*360/players.length;
+
+    return `
+      <span
+        class="wheel-label"
+        style="transform:
+          rotate(${angle}deg)
+          translateY(clamp(-112px,-34vw,-82px))
+          rotate(${-angle}deg)">
+        ${esc(p.n)}
+      </span>
+    `;
+  }).join('');
+
+  const results=wheelResults.length
+    ? `
+      <div class="wheel-result">
+        <small>LE HASARD A PARLÉ</small>
+        ${wheelResults.map(p=>`
+          <strong>${esc(p.n)}</strong>
+        `).join('')}
+      </div>
+    `
+    : '';
+
+  return `
+    <div class="chaos-topline">
+      <span>CC / RANDOM SYSTEM</span>
+      <span>NO. 002</span>
+    </div>
+
+    <h1 class="wheel-heading">
+      LA ROUE<br>DU DESTIN.
+    </h1>
+
+    <p class="wheel-intro">
+      Le hasard choisit. Le groupe assume.
+    </p>
+
+    ${!enough ? `
+      <div class="card">
+        Ajoute au moins deux joueurs pour utiliser la roue.
+      </div>
+    ` : `
+      <div class="wheel-count">
+        ${[1,2,3].map(n=>`
+          <button
+            class="${wheelCount===n?'active':''}"
+            data-a="wheelcount"
+            data-v="${n}"
+            ${n>players.length?'disabled':''}>
+            ${n} JOUEUR${n>1?'S':''}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="wheel-area">
+        <div class="wheel-shell">
+          <div class="wheel-pointer"></div>
+
+          <div
+            class="wheel-disc"
+            id="wheel-disc"
+            style="
+              background:conic-gradient(${sectors});
+              transform:rotate(${wheelAngle}deg)
+            ">
+            ${labels}
+          </div>
+
+          <div class="wheel-center">SPIN</div>
+        </div>
+      </div>
+
+      <button
+        class="wheel-spin-btn"
+        data-a="spin"
+        ${wheelBusy?'disabled':''}>
+        ${wheelBusy?'ÇA TOURNE...':'FAIS TOURNER ! ↻'}
+      </button>
+    `}
+
+    ${results}
+
+    <button class="btn alt wheel-back" data-a="home">
+      ← RETOUR À L'ACCUEIL
+    </button>
+  `;
+}
+
+
+
+
+
+function normalizeAngle(angle){
+  return ((angle % 360) + 360) % 360;
+}
+
+function spinWheel(){
+  if(wheelBusy || S.players.length<2)return;
+
+  const disc=$('#wheel-disc');
+  if(!disc)return;
+
+  wheelBusy=true;
+  wheelResults=[];
+
+  const players=S.players;
+  const count=players.length;
+  const step=360/count;
+
+  // Choisir un secteur cible
+  const targetIndex=Math.floor(Math.random()*count);
+
+  // Centre exact du secteur choisi
+  const targetCenter=(targetIndex+0.5)*step;
+
+  // Angle actuel de la roue
+  const currentAngle=normalizeAngle(wheelAngle);
+
+  // Position nécessaire pour placer le secteur sous le pointeur
+  const targetAngle=normalizeAngle(360-targetCenter);
+
+  const delta=normalizeAngle(targetAngle-currentAngle);
+
+  // Plusieurs tours complets avant l'arrêt
+  const extraTurns=5+Math.floor(Math.random()*3);
+
+  const finalAngle=wheelAngle+(extraTurns*360)+delta;
+
+  // Calcul indépendant du résultat à partir de l'angle final
+  const actualPointerAngle=normalizeAngle(-finalAngle);
+  const actualIndex=Math.floor(actualPointerAngle/step);
+
+  // Le joueur annoncé vient du secteur réellement pointé
+  const winner=players[actualIndex];
+
+  // Joueurs supplémentaires sans doublons
+  const others=shuf(
+    players.filter((p,i)=>i!==actualIndex)
+  ).slice(0,Math.min(wheelCount,count)-1);
+
+  wheelResults=[winner,...others];
+
+  const button=$('.wheel-spin-btn');
+
+  if(button){
+    button.disabled=true;
+    button.textContent='ÇA TOURNE...';
+  }
+
+  // Important : pas d'animation CSS concurrente
+  disc.classList.remove('spinning');
+  disc.style.animation='none';
+  disc.style.transition='none';
+
+  // Réinitialisation de la position de départ
+  disc.style.transform=`rotate(${wheelAngle}deg)`;
+
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      disc.style.transition=
+        'transform 4.7s cubic-bezier(.12,.72,.12,1)';
+
+      wheelAngle=finalAngle;
+      disc.style.transform=`rotate(${finalAngle}deg)`;
+    });
+  });
+
+  startWheelSound();
+
+  clearTimeout(wheelTimer);
+
+  wheelTimer=setTimeout(()=>{
+    clearWheelSound();
+
+    wheelBusy=false;
+
+    try{
+      navigator.vibrate&&navigator.vibrate([100,70,250]);
+    }catch(e){}
+
+    wheelImpactSound();
+    render();
+
+    if(S.voice){
+      say(
+        wheelResults.length===1
+          ? 'Le joueur sélectionné est '+winner.n
+          : 'Les joueurs sélectionnés sont '+
+            wheelResults.map(p=>p.n).join(' et ')
+      );
+    }
+  },4800);
+}
+
+
+
+
+function game(){const t=S.types[gid],ok=S.players.length>=2;
+return `<div style="--n:${t.c}">`+bar('home',t.name,'<button class="ib" data-a="gset" aria-label="Paramètres du jeu">⚙</button>')+
+`<div class="card neon" style="${bg(t)}"><span class="em">${esc(t.e)}</span><p>${esc(t.rule.replace(/\{J1\}/g,'Le joueur').replace(/\{J2\}/g,'l’autre joueur'))}</p></div><h2>Niveau</h2><div class="chips">${[[1,'Chill'],[2,'Piquant'],[3,'Hard'],[0,'Mix']].map(([v,n])=>`<button class="chip ${t.lv===v?'on':''}" data-a="lvl" data-v="${v}" aria-pressed="${t.lv===v}">${n}</button>`).join('')}</div><div class="chips"><button class="chip ${S.voice?'on':''}" data-a="voice" aria-pressed="${S.voice}">Lecture à voix haute</button></div><p class="mu">L’intensité de chaque joueur se règle dans l’onglet Joueurs.${ok?'':' Ajoute au moins deux joueurs pour jouer.'}</p><button class="btn big" data-a="play" ${ok?'':'disabled'}>Jouer</button></div>`}
+function gset(){const t=S.types[gid],L=S.q[gid],av=gid==='av',lo=s=>[1,2,3].map(i=>`<option value="${i}" ${s===i?'selected':''}>${LV[i-1]}</option>`).join(''),ko=s=>`<option value="A" ${s==='A'?'selected':''}>Action</option><option value="V" ${s==='V'?'selected':''}>Vérité</option>`;
+const inp=(f,n,type,ex)=>`<label>${n}<input type="${type||'text'}" ${ex||''} data-c="tf" data-f="${f}" value="${esc(t[f])}"></label>`;
+let rows='',sh=0,tot=0;L.forEach((x,i)=>{if(x.l!==ql)return;tot++;if(sh<lim){sh++;rows+=`<div class="card"><textarea rows="2" data-c="qt" data-i="${i}" aria-label="Question">${esc(x.t)}</textarea><div class="row"><select data-c="ql" data-i="${i}" aria-label="Niveau">${lo(x.l)}</select>${av?`<select data-c="qk" data-i="${i}" aria-label="Type">${ko(x.k)}</select>`:''}<button class="btn alt sm" data-a="delq" data-v="${i}">Supprimer</button></div></div>`}});
+return `<div style="--n:${t.c}">`+bar('gback','Paramètres')+
+`<div class="card"><h2>Apparence</h2><div class="row"><label>Couleur néon<input type="color" data-c="tf" data-f="c" value="${t.c}"></label><label>Emoji<input data-c="tf" data-f="e" value="${esc(t.e)}" maxlength="4" style="width:80px"></label><label>Effet<select data-c="tf" data-f="fx">${[['','Aucun'],['pulse','Pulsation'],['flick','Scintillement']].map(([v,n])=>`<option value="${v}" ${(t.fx||'')===v?'selected':''}>${n}</option>`).join('')}</select></label></div><div class="f" style="margin-top:10px"><label>Image de fond<input type="file" accept="image/*" data-c="img"></label>${t.img?'<button class="btn alt sm" data-a="rmimg">Retirer l’image</button>':''}</div></div>`+
+`<div class="card"><h2>Réglages du jeu</h2><div class="f">${inp('name','Nom')}${inp('rule','Règle affichée')}${inp('nt','Durée d’affichage du nom (secondes)','number','min="1" inputmode="numeric"')}${inp('timer','Chrono (secondes, 0 pour aucun)','number','min="0" inputmode="numeric"')}${inp('sips','Pénalité','number','min="0" inputmode="numeric"')}</div></div>`+
+`<div class="card"><h2>Questions</h2><p class="mu">Une question par ligne, tu peux en coller autant que tu veux. Variables : {J1} le joueur, {J2} un autre joueur, {F} une fille, {G} un garçon, {il1} et {il2} pour il ou elle.</p><textarea id="nq" rows="4" placeholder="Une question par ligne" aria-label="Nouvelles questions"></textarea><div class="row"><select id="nl" aria-label="Niveau">${lo(ql)}</select>${av?`<select id="nk" aria-label="Type">${ko('A')}</select>`:''}<button class="btn" data-a="addq">Ajouter</button></div><div class="chips">${[1,2,3].map(i=>`<button class="chip ${ql===i?'on':''}" data-a="qlv" data-v="${i}">${LV[i-1]} (${L.filter(x=>x.l===i).length})</button>`).join('')}</div></div>`+rows+(tot>sh?`<button class="btn alt big" data-a="more">Voir plus (${tot-sh})</button>`:'')+'</div>'}
+function playv(){const t=S.types[gid],c=cur;if(!c)return '';let b;
+if(c.stage==='name')b=`<p class="mu">Au tour de</p><div class="nm">${esc(c.a.n)}</div>`;
+else if(c.stage==='choice')b=`<p class="who">${esc(c.a.n)}</p><p class="txt">Action ou vérité ?</p><div class="row"><button class="btn" data-a="pick" data-v="A">Action</button><button class="btn" data-a="pick" data-v="V">Vérité</button></div>`;
+else if(c.empty)b=`<p class="txt">Plus de question à ce niveau.</p><p class="mu">Ajoute-en dans les paramètres du jeu.</p>`;
+else b=`<p class="who">Au tour de ${esc(c.a.n)}</p><p class="txt">${esc(c.text)}</p>`+(t.timer>0?`<div class="tm" id="tm">${t.timer} s</div>`:'')+`<p class="mu">${esc(c.rule)}${t.sips>0?' Pénalité : '+t.sips+' '+esc(S.unit)+'.':''}</p>`;
+return `<div style="--n:${t.c}"><div class="bar"><button class="ib" data-a="quit" aria-label="Quitter la partie">✕</button><h1>${esc(t.name)}</h1><span class="ib"></span></div><div class="card stage neon ${t.fx?'fx-'+t.fx:''}" style="${bg(t)}">${b}</div><button class="btn big" data-a="nxt">${c.stage==='name'?'Passer':'Question suivante'}</button></div>`}
+function pv(){return `<h1>Joueurs</h1><div class="card"><div class="row"><input id="pn" placeholder="Prénom" aria-label="Prénom"><select id="pg" aria-label="Genre"><option value="F">Fille</option><option value="G">Garçon</option></select><button class="btn" data-a="addp">Ajouter</button></div><p class="mu">L’intensité décale le niveau des questions posées à ce joueur : plus doux ou plus fort que le niveau choisi.</p></div>`+S.players.map((p,i)=>`<div class="card"><div class="li"><b>${esc(p.n)}</b><span class="row" style="margin:0"><button class="btn alt sm" data-a="flip" data-v="${i}">${p.g==='F'?'Fille':'Garçon'}</button><button class="btn alt sm" data-a="delp" data-v="${i}" aria-label="Retirer ${esc(p.n)}">Retirer</button></span></div><label>Intensité<select data-c="plv" data-i="${i}">${[[-1,'Plus doux'],[0,'Normal'],[1,'Plus fort']].map(([v,n])=>`<option value="${v}" ${(p.lv||0)===v?'selected':''}>${n}</option>`).join('')}</select></label></div>`).join('')}
+
+function sv(){
+  const T=S.theme;
+
+  const cv=k=>T[k]||getComputedStyle(R)
+    .getPropertyValue('--'+k).trim();
+
+  const op=(a,c)=>a.map(([v,n])=>
+    `<option value="${esc(v)}" ${String(c||'')===String(v)?'selected':''}>${n}</option>`
+  ).join('');
+
+  return `<h1>Réglages</h1>
+
+  <div class="card">
+    <h2>Général</h2>
+
+    <div class="f">
+      <label>Titre<input data-c="title" value="${esc(S.title)}"></label>
+      <label>Unité de pénalité<input data-c="unit" value="${esc(S.unit)}"></label>
+      <label>Vitesse de la voix
+        <select data-c="rate">
+          ${op([[.85,'Lente'],[1,'Normale'],[1.15,'Rapide']],S.rate)}
+        </select>
+      </label>
+    </div>
+
+    <div class="chips">
+      <button class="chip ${S.sound?'on':''}" data-a="snd">
+        Son de fin de chrono
+      </button>
+
+      <button class="chip ${S.wheelSfx?'on':''}" data-a="wheelSfx">
+        Bruitages de la roue
+      </button>
+
+      <button class="chip ${S.wheelMusic?'on':''}" data-a="wheelMusic">
+        Musique de suspense
+      </button>
+    </div>
+
+    <p class="mu">
+      Pour une soirée sans alcool, remplace l'unité par points ou gages.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Ta DA</h2>
+
+    <div class="row">
+      ${[['bg','Fond'],['card','Cartes'],['tx','Texte']].map(([k,n])=>
+        `<label>${n}
+          <input type="color" data-c="col" data-k="${k}" value="${cv(k)}">
+        </label>`
+      ).join('')}
+    </div>
+
+    <div class="f" style="margin-top:12px">
+      <label>Police
+        <select data-c="font">
+          ${op([
+            ['','Bricolage Grotesque'],
+            ["'DM Serif Display',Georgia,serif",'DM Serif Display'],
+            ["'Fredoka',system-ui,sans-serif",'Fredoka']
+          ],T.font)}
+        </select>
+      </label>
+    </div>
+
+    <div class="row">
+      <button class="btn alt" data-a="rtheme">
+        Revenir aux couleurs d'origine
+      </button>
+    </div>
+
+    <p class="mu">
+      La couleur néon et l'image de chaque jeu se règlent dans ses paramètres.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Sauvegarde</h2>
+
+    <p class="mu">
+      Tout est enregistré sur cet appareil.
+      Copie ce texte pour garder une sauvegarde ou changer de téléphone.
+    </p>
+
+    <textarea id="io" rows="3" aria-label="Sauvegarde"></textarea>
+
+    <div class="row">
+      <button class="btn alt" data-a="exp">Exporter</button>
+      <button class="btn alt" data-a="imp">Importer</button>
+      <button class="btn alt" id="rs" data-a="reset">
+        Tout remettre à zéro
+      </button>
+    </div>
+
+    <p class="mu" id="msg"></p>
+  </div>`;
+}
+
+
+function render(){
+  rs=false;
+
+  $('#app').innerHTML={
+    home,
+    game,
+    gset,
+    play:playv,
+    wheel,
+    dj,
+    players:pv,
+    set:sv
+  }[scr]();
+
+  document.body.classList.toggle('pl',scr==='play');
+
+  const m=['players','set','dj'].includes(scr)
+    ?scr
+    :'home';
+
+  document.querySelectorAll('nav button').forEach(b=>{
+    b.classList.toggle('on',b.dataset.v===m);
+  });
+}
+
+theme();
+render();
+</script>
+</body>
+</html>
