@@ -329,12 +329,87 @@ function say(t){
 }
 
 function stop(){clearInterval(tid);clearTimeout(nt);try{speechSynthesis.cancel()}catch(e){}}
-function lev(){const base=S.types[gid].lv||(1+Math.random()*3|0);return Math.min(3,Math.max(1,base+(cur.a.lv||0)))}
-function next(){stop();const P=S.players,t=S.types[gid];if(P.length<2){scr='game';return render()}
-const a=P[turn++%P.length];let b;do b=P[Math.random()*P.length|0];while(b===a);
-cur={a,b,stage:'name',rule:fill(t.rule,a,b)};render();say(a.n);nt=setTimeout(reveal,Math.max(1,t.nt||3)*1000)}
-function reveal(){if(gid==='av'){cur.stage='choice';render();say('Action ou vérité ?')}else show(draw(gid,null,lev()))}
-function show(q){q?cur.text=fill(q.t,cur.a,cur.b):cur.empty=true;cur.stage='q';render();if(cur.text){say(cur.text);go()}}
+function lev(){
+  const base=S.types[gid].lv||(1+Math.random()*3|0);
+  const playerLevel=cur&&cur.a?(cur.a.lv||0):0;
+  return Math.min(3,Math.max(1,base+playerLevel));
+}
+function next(){
+  stop();
+
+  const P=S.players;
+  const t=S.types[gid];
+
+  if(P.length<2){
+    scr='game';
+    return render();
+  }
+
+  // JE N'AI JAMAIS et LE PLUS SUSCEPTIBLE :
+  // aucun joueur n'est sélectionné, tout le monde participe.
+  if(gid==='plus'||gid==='jamais'){
+    cur={
+      stage:'q',
+      rule:t.rule
+    };
+
+    show(draw(gid,null,lev()));
+    return;
+  }
+
+  // Fonctionnement habituel pour les autres jeux
+  const a=P[turn++%P.length];
+
+  let b;
+  do{
+    b=P[Math.random()*P.length|0];
+  }while(b===a);
+
+  cur={
+    a,
+    b,
+    stage:'name',
+    rule:fill(t.rule,a,b)
+  };
+
+  render();
+  say(a.n);
+
+  nt=setTimeout(
+    reveal,
+    Math.max(1,t.nt||3)*1000
+  );
+}
+
+function reveal(){
+  if(gid==='av'){
+    cur.stage='choice';
+    render();
+    say('Action ou vérité ?');
+  }else{
+    show(draw(gid,null,lev()));
+  }
+}
+
+function show(q){
+  if(q){
+    // Les jeux collectifs ne remplacent pas les variables
+    // par le nom d'un joueur désigné.
+    cur.text=(gid==='plus'||gid==='jamais')
+      ?q.t
+      :fill(q.t,cur.a,cur.b);
+  }else{
+    cur.empty=true;
+  }
+
+  cur.stage='q';
+  render();
+
+  if(cur.text){
+    say(cur.text);
+    go();
+  }
+}
 function go(){const t=S.types[gid];if(t.timer>0){let l=t.timer;tid=setInterval(()=>{l--;const e=$('#tm');if(e)e.textContent=l>0?l+' s':'Temps écoulé';if(l<=0){clearInterval(tid);beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}const s=$('.stage');s&&s.classList.add('end')}},1000)}}
 function img(f){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,640/Math.max(i.width,i.height));c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);S.types[gid].img=c.toDataURL('image/jpeg',.7);save();render()};i.src=r.result};r.readAsDataURL(f)}
 
@@ -1294,7 +1369,105 @@ return `<div style="--n:${t.c}">`+bar('gback','Paramètres')+
 `<div class="card"><h2>Apparence</h2><div class="row"><label>Couleur néon<input type="color" data-c="tf" data-f="c" value="${t.c}"></label><label>Emoji<input data-c="tf" data-f="e" value="${esc(t.e)}" maxlength="4" style="width:80px"></label><label>Effet<select data-c="tf" data-f="fx">${[['','Aucun'],['pulse','Pulsation'],['flick','Scintillement']].map(([v,n])=>`<option value="${v}" ${(t.fx||'')===v?'selected':''}>${n}</option>`).join('')}</select></label></div><div class="f" style="margin-top:10px"><label>Image de fond<input type="file" accept="image/*" data-c="img"></label>${t.img?'<button class="btn alt sm" data-a="rmimg">Retirer l’image</button>':''}</div></div>`+
 `<div class="card"><h2>Réglages du jeu</h2><div class="f">${inp('name','Nom')}${inp('rule','Règle affichée')}${inp('nt','Durée d’affichage du nom (secondes)','number','min="1" inputmode="numeric"')}${inp('timer','Chrono (secondes, 0 pour aucun)','number','min="0" inputmode="numeric"')}${inp('sips','Pénalité','number','min="0" inputmode="numeric"')}</div></div>`+
 `<div class="card"><h2>Questions</h2><p class="mu">Une question par ligne, tu peux en coller autant que tu veux. Variables : {J1} le joueur, {J2} un autre joueur, {F} une fille, {G} un garçon, {il1} et {il2} pour il ou elle.</p><textarea id="nq" rows="4" placeholder="Une question par ligne" aria-label="Nouvelles questions"></textarea><div class="row"><select id="nl" aria-label="Niveau">${lo(ql)}</select>${av?`<select id="nk" aria-label="Type">${ko('A')}</select>`:''}<button class="btn" data-a="addq">Ajouter</button></div><div class="chips">${[1,2,3].map(i=>`<button class="chip ${ql===i?'on':''}" data-a="qlv" data-v="${i}">${LV[i-1]} (${L.filter(x=>x.l===i).length})</button>`).join('')}</div></div>`+rows+(tot>sh?`<button class="btn alt big" data-a="more">Voir plus (${tot-sh})</button>`:'')+'</div>'}
-function playv(){const t=S.types[gid],c=cur;if(!c)return '';let b;
+function playv(){
+  const t=S.types[gid];
+  const c=cur;
+
+  if(!c)return '';
+
+  let b;
+
+  const groupGame=gid==='plus'||gid==='jamais';
+
+  if(c.stage==='name'){
+    b=`
+      <p class="mu">Au tour de</p>
+      <div class="nm">${esc(c.a.n)}</div>
+    `;
+  }
+
+  else if(c.stage==='choice'){
+    b=`
+      <p class="who">${esc(c.a.n)}</p>
+      <p class="txt">Action ou vérité ?</p>
+      <div class="row">
+        <button class="btn" data-a="pick" data-v="A">Action</button>
+        <button class="btn" data-a="pick" data-v="V">Vérité</button>
+      </div>
+    `;
+  }
+
+  else if(c.empty){
+    b=`
+      <p class="txt">Plus de question à ce niveau.</p>
+      <p class="mu">Ajoute-en dans les paramètres du jeu.</p>
+    `;
+  }
+
+  else if(groupGame){
+    const instruction=gid==='plus'
+      ?'Tout le monde désigne une personne du doigt en même temps !'
+      :'Chacun répond pour soi : si tu l’as déjà fait, assume !';
+
+    b=`
+      <p class="who">
+        ${gid==='plus'?'TOUT LE GROUPE':'TOUT LE MONDE JOUE'}
+      </p>
+
+      <p class="txt">${esc(c.text)}</p>
+
+      <p class="mu">${instruction}</p>
+
+      ${t.timer>0?`
+        <div class="tm" id="tm">${t.timer} s</div>
+      `:''}
+
+      <p class="mu">
+        ${esc(c.rule)}
+        ${t.sips>0
+          ?' Pénalité : '+t.sips+' '+esc(S.unit)+'.'
+          :''}
+      </p>
+    `;
+  }
+
+  else{
+    b=`
+      <p class="who">Au tour de ${esc(c.a.n)}</p>
+
+      <p class="txt">${esc(c.text)}</p>
+
+      ${t.timer>0?`
+        <div class="tm" id="tm">${t.timer} s</div>
+      `:''}
+
+      <p class="mu">
+        ${esc(c.rule)}
+        ${t.sips>0
+          ?' Pénalité : '+t.sips+' '+esc(S.unit)+'.'
+          :''}
+      </p>
+    `;
+  }
+
+  return `
+    <div style="--n:${t.c}">
+      <div class="bar">
+        <button class="ib" data-a="quit" aria-label="Quitter la partie">✕</button>
+        <h1>${esc(t.name)}</h1>
+        <span class="ib"></span>
+      </div>
+
+      <div class="card stage neon ${t.fx?'fx-'+t.fx:''}" style="${bg(t)}">
+        ${b}
+      </div>
+
+      <button class="btn big" data-a="nxt">
+        ${c.stage==='name'?'Passer':'Question suivante'}
+      </button>
+    </div>
+  `;
+}
 if(c.stage==='name')b=`<p class="mu">Au tour de</p><div class="nm">${esc(c.a.n)}</div>`;
 else if(c.stage==='choice')b=`<p class="who">${esc(c.a.n)}</p><p class="txt">Action ou vérité ?</p><div class="row"><button class="btn" data-a="pick" data-v="A">Action</button><button class="btn" data-a="pick" data-v="V">Vérité</button></div>`;
 else if(c.empty)b=`<p class="txt">Plus de question à ce niveau.</p><p class="mu">Ajoute-en dans les paramètres du jeu.</p>`;
